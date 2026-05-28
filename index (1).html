@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de niveau – Expression écrite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f2ec;
+    --surface: #ffffff;
+    --surface2: #f0ece3;
+    --text: #1a1714;
+    --muted: #7a7168;
+    --border: #ddd8ce;
+    --accent: #2d5a3d;
+    --accent-light: #e8f0eb;
+    --correct: #2d5a3d;
+    --correct-bg: #e8f3ec;
+    --wrong: #8b2020;
+    --wrong-bg: #f9eaea;
+    --progress-bg: #e0dbd2;
+  }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .header {
+    text-align: center;
+    max-width: 680px;
+    width: 100%;
+    margin-bottom: 2.5rem;
+  }
+
+  .header .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .header h1 {
+    font-family: 'Lora', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+  }
+
+  .header p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .progress-bar-wrap {
+    max-width: 680px;
+    width: 100%;
+    margin-bottom: 2rem;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--progress-bg);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 680px;
+    width: 100%;
+    margin-bottom: 1.25rem;
+  }
+
+  .question-context {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  .question-context em {
+    font-family: 'Lora', serif;
+    font-style: italic;
+  }
+
+  .question-text {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+  }
+
+  .question-type-badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 10px;
+    margin-bottom: 1rem;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--surface);
+  }
+
+  .option:hover:not(.disabled) {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .option.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .option.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+  }
+
+  .option.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+  }
+
+  .option.disabled {
+    cursor: default;
+  }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+
+  .option.selected .option-letter,
+  .option.correct .option-letter {
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+
+  .option.wrong .option-letter {
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+
+  .option-text {
+    font-size: 14px;
+    line-height: 1.5;
+    padding-top: 3px;
+    flex: 1;
+  }
+
+  .feedback {
+    margin-top: 1.25rem;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .feedback.correct-fb {
+    background: var(--correct-bg);
+    color: var(--correct);
+    display: block;
+  }
+
+  .feedback.wrong-fb {
+    background: var(--wrong-bg);
+    color: var(--wrong);
+    display: block;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 680px;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  button {
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1.5px solid;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--muted);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.85;
+  }
+
+  button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .q-counter {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Results screen */
+  .results {
+    max-width: 680px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .score-ring {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 1.5rem;
+  }
+
+  .results h2 {
+    font-family: 'Lora', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+
+  .level-badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 6px 20px;
+    border-radius: 20px;
+    background: var(--accent);
+    color: white;
+    margin-bottom: 1.5rem;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 1.5rem 0;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+
+  .stat-card .stat-val {
+    font-size: 22px;
+    font-weight: 600;
+    display: block;
+  }
+
+  .stat-card .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .level-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: left;
+    margin: 1.5rem 0;
+  }
+
+  .level-table h3 {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .level-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 4px;
+    transition: background 0.1s;
+  }
+
+  .level-row.current-level {
+    background: var(--accent-light);
+    border: 1px solid var(--accent);
+    font-weight: 600;
+  }
+
+  .level-row .lv {
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .hidden { display: none !important; }
+
+  .timer-bar-wrap {
+    max-width: 680px;
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .timer-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .timer-meta .timer-label { display: flex; align-items: center; gap: 6px; }
+
+  .timer-bar {
+    height: 4px;
+    background: var(--progress-bg);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .timer-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 1s linear, background 0.5s;
+    width: 100%;
+  }
+
+  .timer-fill.warning { background: #c47c00; }
+  .timer-fill.danger { background: #8b2020; }
+
+  @media (max-width: 500px) {
+    .card { padding: 1.25rem; }
+    .results-grid { grid-template-columns: repeat(3, 1fr); }
+    .header h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <p class="eyebrow">Gouvernement du Canada · Langue seconde</p>
+  <h1>Test de niveau<br>Expression écrite</h1>
+  <p>40 questions · 45 minutes · Ne consultez pas de sources externes</p>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-meta">
+    <span id="prog-text">Question 1 sur 40</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="timer-bar-wrap">
+  <div class="timer-meta">
+    <span class="timer-label">⏱ Temps restant</span>
+    <span id="timer-display">45:00</span>
+  </div>
+  <div class="timer-bar">
+    <div class="timer-fill" id="timer-fill"></div>
+  </div>
+</div>
+
+<div class="card" id="quiz-card">
+  <div class="question-context" id="q-context" style="display:none"></div>
+  <div class="question-type-badge" id="q-type-badge"></div>
+  <div class="question-text" id="q-text"></div>
+  <div class="options" id="q-options"></div>
+  <div class="feedback" id="q-feedback"></div>
+</div>
+
+<div class="nav">
+  <button class="btn-ghost" id="btn-prev" onclick="goTo(currentQ-1)">← Précédent</button>
+  <span class="q-counter" id="q-counter"></span>
+  <button class="btn-primary" id="btn-next">Suivant →</button>
+</div>
+
+<div class="results hidden" id="results-screen">
+  <div class="card">
+    <div class="score-ring">
+      <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="70" cy="70" r="60" stroke="#e0dbd2" stroke-width="10"/>
+        <circle cx="70" cy="70" r="60" stroke="#2d5a3d" stroke-width="10"
+          stroke-linecap="round" stroke-dasharray="377" id="ring-dash"
+          stroke-dashoffset="377" transform="rotate(-90 70 70)"
+          style="transition: stroke-dashoffset 1.2s ease"/>
+        <text x="70" y="66" text-anchor="middle" font-family="Sora,sans-serif" font-size="28" font-weight="600" fill="#1a1714" id="ring-score">0</text>
+        <text x="70" y="84" text-anchor="middle" font-family="Sora,sans-serif" font-size="12" fill="#7a7168">/ 40</text>
+      </svg>
+    </div>
+    <h2 id="res-heading">Vos résultats</h2>
+    <div class="level-badge" id="res-level"></div>
+    <div class="results-grid">
+      <div class="stat-card">
+        <span class="stat-val" id="res-correct" style="color:#2d5a3d">–</span>
+        <span class="stat-label">Correctes</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val" id="res-wrong" style="color:#8b2020">–</span>
+        <span class="stat-label">Incorrectes</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val" id="res-pct">–</span>
+        <span class="stat-label">Score</span>
+      </div>
+    </div>
+
+    <div class="level-table">
+      <h3>Correspondance des niveaux</h3>
+      <div class="level-row" data-min="1" data-max="9"><span>1 – 9 points</span><span class="lv">X (inférieur à A)</span></div>
+      <div class="level-row" data-min="10" data-max="15"><span>10 – 15 points</span><span class="lv">Entre X et A</span></div>
+      <div class="level-row" data-min="16" data-max="19"><span>16 – 19 points</span><span class="lv">A</span></div>
+      <div class="level-row" data-min="20" data-max="25"><span>20 – 25 points</span><span class="lv">Entre A et B</span></div>
+      <div class="level-row" data-min="26" data-max="29"><span>26 – 29 points</span><span class="lv">B</span></div>
+      <div class="level-row" data-min="30" data-max="35"><span>30 – 35 points</span><span class="lv">Entre B et C</span></div>
+      <div class="level-row" data-min="36" data-max="40"><span>36 – 40 points</span><span class="lv">C</span></div>
+    </div>
+
+    <p style="font-size:12px;color:#7a7168;margin-top:1rem;">Ce résultat n'est pas officiel. Si vous avez pris plus de 45 minutes, votre score peut ne pas être représentatif de votre niveau.</p>
+    <button class="btn-primary" style="margin-top:1.5rem;width:100%" onclick="restart()">Recommencer le test</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 1,
+    type: "fill",
+    context: "J'aurais besoin (1) ___ savoir quand vous comptez prendre vos vacances d'été. Je serai absente du 12 au 30 juillet et je dois m'assurer (2) ___ quelqu'un sur place pour me remplacer.",
+    text: "Choisissez le mot qui complète correctement le blanc (1) :",
+    options: ["du", "à", "pour", "de"],
+    answer: 4
+  },
+  {
+    id: 2,
+    type: "fill",
+    context: "J'aurais besoin de savoir quand vous comptez prendre vos vacances d'été. Je dois m'assurer (2) ___ quelqu'un sur place pour me remplacer.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (2) :",
+    options: ["que ce sera", "qu'elle aura", "qu'il y aura", "que se sera"],
+    answer: 3
+  },
+  {
+    id: 3,
+    type: "fill",
+    context: "C'est avec plaisir que je (3) ___ fais part du retour de John Kruder à la direction.",
+    text: "Choisissez le mot qui complète correctement le blanc (3) :",
+    options: ["leurs", "lui", "vous", "leur"],
+    answer: 3
+  },
+  {
+    id: 4,
+    type: "fill",
+    context: "Je suis à la recherche (4) ___ de médiation et j'aimerais savoir si vous pouvez m'aider.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (4) :",
+    options: ["de bonne classe", "d'une bonne initiation", "d'un bon cours", "d'un bon enseigne"],
+    answer: 3
+  },
+  {
+    id: 5,
+    type: "fill",
+    context: "(5) ___ j'aime mon travail actuel, la médiation et tout ce qui est relié au processus d'intervention précoce dans la gestion des conflits m'intéressent de plus en plus.",
+    text: "Choisissez le mot qui complète correctement le blanc (5) :",
+    options: ["Bien que", "Malgré", "Aussi", "Pourtant"],
+    answer: 1
+  },
+  {
+    id: 6,
+    type: "fill",
+    context: "Luc Besson a besoin d'une chaise ainsi que d'un support à clavier. (6) ___ tu pourrais t'occuper de faire les achats requis ?",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (6) :",
+    options: ["Qu'est-ce que", "Quoi-tu que", "N'est-ce que", "Est-ce que"],
+    answer: 4
+  },
+  {
+    id: 7,
+    type: "fill",
+    context: "Tu peux faire participer les membres de (7) ___ équipe si nécessaire.",
+    text: "Choisissez le mot qui complète correctement le blanc (7) :",
+    options: ["ta", "t'", "sa", "ton"],
+    answer: 4
+  },
+  {
+    id: 8,
+    type: "fill",
+    context: "J'approuve sans réserve le plan de travail et je donne mon approbation (8) ___ l'achat du matériel requis.",
+    text: "Choisissez le mot qui complète correctement le blanc (8) :",
+    options: ["avec", "par", "pour", "dans"],
+    answer: 3
+  },
+  {
+    id: 9,
+    type: "fill",
+    context: "Au cours des années, (9) ___ en tant que membres indispensables de l'équipe de direction.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (9) :",
+    options: ["eux sont distingués", "ils se sont distingués", "ils sont distingués", "ils ont été distingués"],
+    answer: 2
+  },
+  {
+    id: 10,
+    type: "fill",
+    context: "Un rassemblement se tiendra le vendredi 10 mai de 12 h 30 à 14 h 30, dans la salle C1444. Le comité de gestion (10) ___.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (10) :",
+    options: [
+      "nous fournirons gâteaux et rafraîchissements",
+      "fourniras le gâteau et livreras les rafraîchissements",
+      "nous les fournira avec les gâteaux",
+      "nous fournira gâteaux et rafraîchissements"
+    ],
+    answer: 4
+  },
+  {
+    id: 11,
+    type: "fill",
+    context: "Nous avons été informés qu'une manifestation (11) ___ au Centre aujourd'hui entre 11 h 30 et 13 h 45.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (11) :",
+    options: [
+      "peut-être organisée",
+      "serait peut-être organisée",
+      "était organisé peut-être",
+      "a été peut-être organisé"
+    ],
+    answer: 2
+  },
+  {
+    id: 12,
+    type: "fill",
+    context: "Si des activités de manifestation ont lieu près du Centre, nous demandons au personnel de les (12) ___ dans leurs bureaux et non dans les halls d'entrée.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (12) :",
+    options: [
+      "évitez et de demeurez",
+      "éviter et de demeuré",
+      "évitées et de demeurer",
+      "éviter et de demeurer"
+    ],
+    answer: 4
+  },
+  {
+    id: 13,
+    type: "fill",
+    context: "Si les entrées sont bloquées, veuillez vous rendre en (13) ___.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (13) :",
+    options: [
+      "un lieu sûr et protégé",
+      "un lieu sûr et protégés",
+      "lieu sûr et protégés",
+      "lieu sûrs et protégés"
+    ],
+    answer: 1
+  },
+  {
+    id: 14,
+    type: "fill",
+    context: "Les nouvelles cartes d'identité pour (14) ___ les membres du personnel de votre direction sont prêtes maintenant.",
+    text: "Choisissez le mot qui complète correctement le blanc (14) :",
+    options: ["tout", "toute", "toutes", "tous"],
+    answer: 4
+  },
+  {
+    id: 15,
+    type: "fill",
+    context: "Les nouvelles cartes d'identité pour tous les membres du personnel de votre direction sont (15) ___.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (15) :",
+    options: ["prête maintenant", "maintenant prêtes", "prêtes maintenant", "maintenant prête"],
+    answer: 2
+  },
+  {
+    id: 16,
+    type: "fill",
+    context: "Les cartes actuelles ne seront plus valides à compter du 2 février. N'oubliez pas (16) ___ par les nouvelles.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (16) :",
+    options: [
+      "qu'elles doivent être remplacées",
+      "que vous dever les remplacer",
+      "qu'elles devront remplacées",
+      "que vous dever remplacer"
+    ],
+    answer: 1
+  },
+  {
+    id: 17,
+    type: "fill",
+    context: "La Direction a élaboré une politique portant sur les aménagements des lieux de travail. (17) ___ en collaboration avec des partenaires à l'interne et entrera en vigueur dès le trimestre prochain.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (17) :",
+    options: [
+      "Par cette politique élaborée",
+      "Cette politique a été élaborée",
+      "Cette politique élaborée",
+      "Bien que cette politique a été élaborée"
+    ],
+    answer: 2
+  },
+  {
+    id: 18,
+    type: "fill",
+    context: "L'objectif de cette politique est de rendre le milieu de travail inclusif (18) ___ répondant aux besoins particuliers des membres du personnel.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (18) :",
+    options: [
+      "et mettre en place des mécanismes effectifs",
+      "et de mettre en place des mécanismes effectifs",
+      "et de mettre en place des mécanismes efficaces",
+      "et mettre en place des mécanismes efficaces"
+    ],
+    answer: 3
+  },
+  {
+    id: 19,
+    type: "fill",
+    context: "L'École de la gestion du patrimoine est heureuse de vous annoncer qu'il existe une occasion de perfectionnement professionnel en (19) ___ de biens immobiliers et de gestion du matériel.",
+    text: "Choisissez le mot qui complète correctement le blanc (19) :",
+    options: ["matière", "manière", "objet", "question"],
+    answer: 1
+  },
+  {
+    id: 20,
+    type: "fill",
+    context: "Veuillez prendre note qu'il n'y a (20) ___ 100 places de disponibles.",
+    text: "Choisissez le mot qui complète correctement le blanc (20) :",
+    options: ["sauf", "que", "donc", "alors"],
+    answer: 2
+  },
+  {
+    id: 21,
+    type: "fill",
+    context: "Les inscriptions se font (21) ___ le principe du premier arrivé, premier servi.",
+    text: "Choisissez le mot qui complète correctement le blanc (21) :",
+    options: ["avec", "outre", "envers", "selon"],
+    answer: 4
+  },
+  {
+    id: 22,
+    type: "fill",
+    context: "(22) ___, lors d'une allocution prononcée devant des fonctionnaires de la Croix Bleue, le ministre des Affaires étrangères du Tadjikistan a tenu à rendre hommage aux travailleurs de cette société.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (22) :",
+    options: ["Très dernièrement", "Tout récemment", "Plus tôt avant", "En dernièrement"],
+    answer: 2
+  },
+  {
+    id: 23,
+    type: "fill",
+    context: "Lors d'une allocution prononcée (23) ___ de fonctionnaires de la Croix Bleue, le ministre a rendu hommage aux travailleurs.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (23) :",
+    options: [
+      "devant un groupe",
+      "en avant d'un groupe",
+      "avant un groupe",
+      "à la face d'un groupe"
+    ],
+    answer: 1
+  },
+  {
+    id: 24,
+    type: "fill",
+    context: "Dans son discours, le ministre a abordé la question de la Loi sur l'imputabilité. Il était (24) ___ question d'accorder des promotions aux fonctionnaires en combinant mérite et expérience de travail.",
+    text: "Choisissez le mot qui complète correctement le blanc (24) :",
+    options: ["incidentement", "notablement", "pour exemple", "notamment"],
+    answer: 4
+  },
+  {
+    id: 25,
+    type: "fill",
+    context: "Le rapport hebdomadaire du comité de gestion comprend : 1) une nouvelle approche (25) ___ de contrôler le déficit de façon continue.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (25) :",
+    options: ["que permet", "que permettant", "qui permettant", "permettant"],
+    answer: 4
+  },
+  {
+    id: 26,
+    type: "fill",
+    context: "Le rapport comprend également : 2) un nouveau document (26) ___ Programmes de stages et rémunération.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (26) :",
+    options: ["pour titre", "qui a le titre", "ayant pour titre", "pour qui le titre est"],
+    answer: 3
+  },
+  {
+    id: 27,
+    type: "fill",
+    context: "Il y a une semaine, on (27) ___ vous invitant à participer à un sondage en ligne affiché sur le site intranet de notre ministère.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (27) :",
+    options: [
+      "vous a envoyé un courriel",
+      "vous as envoyé un courriel",
+      "vous a envoyés un courriel",
+      "vous avez envoyé un courriel"
+    ],
+    answer: 1
+  },
+  {
+    id: 28,
+    type: "fill",
+    context: "Votre opinion, (28) ___ pour améliorer nos services, nous est précieuse.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (28) :",
+    options: [
+      "de quoi nous nous servirons",
+      "que nous nous servirons",
+      "dont nous servirons",
+      "dont nous nous servirons"
+    ],
+    answer: 4
+  },
+  {
+    id: 29,
+    type: "fill",
+    context: "Si vous n'avez pas encore (29) ___ faire, nous vous saurions gré de bien vouloir y consacrer quelques minutes.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (29) :",
+    options: [
+      "eue l'occasion de lui",
+      "eu l'occasion de le",
+      "eue l'occasion de",
+      "eu l'occasion d'en"
+    ],
+    answer: 2
+  },
+  {
+    id: 30,
+    type: "error",
+    context: "(30) Dans le grand pays comme le Canada **(1)**, les études d'envergure nationale peuvent masquer **(2)** des différences substantielles entre les régions. En fait, le vieillissement démographique risque d'être plus prononcé **(3)** dans les provinces canadiennes les plus pauvres si le flot de la migration interprovinciale suit la tendance observée lors de la période allant de 1986 à 2007.",
+    text: "Laquelle des sections en gras comporte une ou plusieurs erreurs ?",
+    options: [
+      "(1) Dans le grand pays comme le Canada",
+      "(2) les études d'envergure nationale peuvent masquer",
+      "(3) le vieillissement démographique risque d'être plus prononcé",
+      "Aucun des choix offerts."
+    ],
+    answer: 1
+  },
+  {
+    id: 31,
+    type: "error",
+    context: "(31) En effet, ce n'est que récent que les chercheurs **(1)** de l'Institut de recherche sur les statistiques ont commencé à s'intéresser aux disparités provinciales. Dans leur dernière publication, ils prévoient que le ratio de dépendance des personnes âgées passera de 16,2 % à 56 % à Terre-Neuve entre 2006 et 2060, tandis qu'en Alberta ce ratio ne passera que **(2)** de 15,5 % à 36,8 % pour la même période. À l'heure actuelle, aucun facteur prévisible ne semble pouvoir inverser **(3)** ces tendances.",
+    text: "Laquelle des sections en gras comporte une ou plusieurs erreurs ?",
+    options: [
+      "(1) ce n'est que récent que les chercheurs",
+      "(2) tandis qu'en Alberta ce ratio ne passera que",
+      "(3) aucun facteur prévisible ne semble pouvoir inverser",
+      "Aucun des choix offerts."
+    ],
+    answer: 1
+  },
+  {
+    id: 32,
+    type: "fill",
+    context: "On nous a délégué la tâche d'élaborer une politique (32) ___ afin de faciliter ce réalignement.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (32) :",
+    options: ["par effet", "à cet effet", "de l'effet", "pour effet"],
+    answer: 2
+  },
+  {
+    id: 33,
+    type: "fill",
+    context: "(33) ___ la politique entre en vigueur le premier octobre, il reste encore plusieurs corrections à y apporter.",
+    text: "Choisissez le mot qui complète correctement le blanc (33) :",
+    options: ["Alors", "D'abord", "Quoique", "Cependant"],
+    answer: 3
+  },
+  {
+    id: 34,
+    type: "fill",
+    context: "La charge de travail de mon personnel s'avère très lourde. La demande augmente par opposition aux ressources allouées, (34) ___.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (34) :",
+    options: [
+      "ce qui fait comme nous fonctionnons en mode réactif plutôt que préventif",
+      "ça fait que nous fonctionnons en mode réactif plutôt que préventif",
+      "la conséquence est que nous fonctionnons en mode réactif plutôt que préventif",
+      "ce qui a pour conséquence que nous fonctionnons en mode réactif plutôt que préventif"
+    ],
+    answer: 4
+  },
+  {
+    id: 35,
+    type: "fill",
+    context: "Ils ont souffert (35) ___ par les membres de la gestion, en particulier lors de l'élaboration de projets sur lesquels ils travaillaient directement.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (35) :",
+    options: [
+      "de pas avoir été consultés et sur tout de pas avoir réellement été écouté",
+      "de ne pas être consultés et sur tout de pas être réellement écoutés",
+      "de pas être consultés et surtout pas être écouté réellement",
+      "de ne pas avoir été consultés et surtout de ne pas avoir été réellement écoutés"
+    ],
+    answer: 4
+  },
+  {
+    id: 36,
+    type: "error",
+    context: "(36) Le Conseil de gestion a récemment donné la priorité aux **(1)** secteurs des activités à risque, comme la sécurité, la santé et les transports. Il vient de publier une étude évaluante les besoins **(2)** budgétaires en vue de rendre l'environnement de travail dans **(3)** le ministère plus sécuritaire.",
+    text: "Laquelle des sections en gras comporte une ou plusieurs erreurs ?",
+    options: [
+      "(1) a récemment donné la priorité aux",
+      "(2) une étude évaluante les besoins",
+      "(3) en vue de rendre l'environnement de travail dans",
+      "Aucun des choix offerts."
+    ],
+    answer: 2
+  },
+  {
+    id: 37,
+    type: "fill",
+    context: "Parmi les propositions, le Conseil préconise une allocation budgétaire (37) ___, qui sera destinée à la modernisation de certains services dans le ministère.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (37) :",
+    options: ["a par", "a part", "à part", "à par"],
+    answer: 3
+  },
+  {
+    id: 38,
+    type: "fill",
+    context: "Ce message a pour but de vous informer des (38) ___ de dépenses des ministères.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (38) :",
+    options: [
+      "conséquences directement découlant des changes sur les pouvoirs",
+      "conséquences directement découlant des changements quand aux pouvoirs",
+      "conséquences découlant directement des changements quant aux pouvoirs",
+      "conséquences découlant directement des changes sur les pouvoirs"
+    ],
+    answer: 3
+  },
+  {
+    id: 39,
+    type: "fill",
+    context: "Notre ministère étudie en ce moment les moyens qui permettront (39) ___ d'une telle approche.",
+    text: "Choisissez le groupe de mots qui complète correctement le blanc (39) :",
+    options: [
+      "la mise au service",
+      "la mise en œuvre",
+      "la mise au route",
+      "la mise en point"
+    ],
+    answer: 2
+  },
+  {
+    id: 40,
+    type: "error",
+    context: "(40) Afin de nous adapter aux changements mentionnés ci-dessus **(1)**, nous devons préciser les moyens qui vont nous permettent de répondre **(2)** aux exigences de la Commission et de définir les stratégies qui feront de notre ministère un modèle en fait de dépenses ministérielles **(3)**.",
+    text: "Laquelle des sections en gras comporte une ou plusieurs erreurs ?",
+    options: [
+      "(1) Afin de nous adapter aux changements mentionnés ci-dessus",
+      "(2) les moyens qui vont nous permettent de répondre",
+      "(3) un modèle en fait de dépenses ministérielles",
+      "Aucun des choix offerts."
+    ],
+    answer: 2
+  }
+];
+
+const LEVELS = [
+  { min: 1, max: 9, label: "X (inférieur à A)" },
+  { min: 10, max: 15, label: "Entre X et A" },
+  { min: 16, max: 19, label: "A" },
+  { min: 20, max: 25, label: "Entre A et B" },
+  { min: 26, max: 29, label: "B" },
+  { min: 30, max: 35, label: "Entre B et C" },
+  { min: 36, max: 40, label: "C" }
+];
+
+let currentQ = 0;
+let userAnswers = new Array(40).fill(null);
+
+function getLevel(score) {
+  if (score === 0) return "X (inférieur à A)";
+  for (const l of LEVELS) {
+    if (score >= l.min && score <= l.max) return l.label;
+  }
+  return "C";
+}
+
+function renderQuestion(idx) {
+  const q = QUESTIONS[idx];
+  const ctx = document.getElementById('q-context');
+  const badge = document.getElementById('q-type-badge');
+  const text = document.getElementById('q-text');
+  const opts = document.getElementById('q-options');
+  const fb = document.getElementById('q-feedback');
+
+  if (q.context) {
+    ctx.style.display = 'block';
+    ctx.innerHTML = q.context.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  } else {
+    ctx.style.display = 'none';
+  }
+
+  badge.textContent = q.type === 'fill' ? 'Compléter le blanc' : 'Identifier l\'erreur';
+  text.textContent = q.text;
+
+  opts.innerHTML = '';
+  fb.className = 'feedback';
+  fb.textContent = '';
+
+  const letters = ['1', '2', '3', '4'];
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.dataset.choice = i + 1;
+
+    if (userAnswers[idx] !== null) {
+      div.classList.add('disabled');
+      if (i + 1 === q.answer) div.classList.add('correct');
+      else if (i + 1 === userAnswers[idx]) div.classList.add('wrong');
+    }
+
+    div.innerHTML = `<span class="option-letter">${letters[i]}</span><span class="option-text">${opt}</span>`;
+
+    if (userAnswers[idx] === null) {
+      div.addEventListener('click', () => selectAnswer(idx, i + 1));
+    }
+
+    opts.appendChild(div);
+  });
+
+  if (userAnswers[idx] !== null) {
+    showFeedback(idx);
+  }
+
+  updateProgress(idx);
+  updateNav(idx);
+}
+
+function selectAnswer(idx, choice) {
+  userAnswers[idx] = choice;
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => {
+    o.classList.add('disabled');
+    const c = parseInt(o.dataset.choice);
+    if (c === QUESTIONS[idx].answer) o.classList.add('correct');
+    else if (c === choice) o.classList.add('wrong');
+    o.removeEventListener('click', () => {});
+  });
+  showFeedback(idx);
+  updateNav(idx);
+}
+
+function showFeedback(idx) {
+  const q = QUESTIONS[idx];
+  const fb = document.getElementById('q-feedback');
+  const correct = userAnswers[idx] === q.answer;
+  fb.className = 'feedback ' + (correct ? 'correct-fb' : 'wrong-fb');
+  fb.textContent = correct
+    ? '✓ Bonne réponse !'
+    : `✗ Incorrect. La bonne réponse était : « ${q.options[q.answer - 1]} »`;
+}
+
+function updateProgress(idx) {
+  const answered = userAnswers.filter(a => a !== null).length;
+  const pct = Math.round((answered / 40) * 100);
+  document.getElementById('prog-text').textContent = `Question ${idx + 1} sur 40`;
+  document.getElementById('prog-pct').textContent = `${pct}%`;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('q-counter').textContent = `${idx + 1} / 40`;
+}
+
+function updateNav(idx) {
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  btnPrev.disabled = idx === 0;
+
+  if (idx === 39 && userAnswers[idx] !== null) {
+    btnNext.textContent = 'Voir les résultats →';
+    btnNext.onclick = showResults;
+    btnNext.disabled = false;
+  } else if (idx === 39 && userAnswers[idx] === null) {
+    btnNext.textContent = 'Répondez d\'abord';
+    btnNext.onclick = null;
+    btnNext.disabled = true;
+  } else {
+    btnNext.textContent = 'Suivant →';
+    btnNext.disabled = false;
+    btnNext.onclick = advance;
+  }
+}
+
+function advance() {
+  if (currentQ < 39) {
+    currentQ++;
+    renderQuestion(currentQ);
+  }
+}
+
+function goTo(idx) {
+  if (idx >= 0 && idx < 40) {
+    currentQ = idx;
+    renderQuestion(currentQ);
+  }
+}
+
+function showResults() {
+  stopTimer();
+  document.getElementById('quiz-card').classList.add('hidden');
+  document.querySelector('.nav').classList.add('hidden');
+  document.querySelector('.progress-bar-wrap').classList.add('hidden');
+  document.querySelector('.timer-bar-wrap').classList.add('hidden');
+  document.getElementById('results-screen').classList.remove('hidden');
+
+  const score = userAnswers.filter((a, i) => a === QUESTIONS[i].answer).length;
+  const wrong = 40 - score;
+  const level = getLevel(score);
+
+  document.getElementById('res-heading').textContent = 'Vos résultats';
+  document.getElementById('res-level').textContent = 'Niveau : ' + level;
+  document.getElementById('res-correct').textContent = score;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-pct').textContent = Math.round((score / 40) * 100) + '%';
+  document.getElementById('ring-score').textContent = score;
+
+  setTimeout(() => {
+    const pct = score / 40;
+    const circumference = 377;
+    document.getElementById('ring-dash').style.strokeDashoffset = circumference - (circumference * pct);
+  }, 100);
+
+  document.querySelectorAll('.level-row').forEach(row => {
+    row.classList.remove('current-level');
+    const min = parseInt(row.dataset.min);
+    const max = parseInt(row.dataset.max);
+    if (score >= min && score <= max) row.classList.add('current-level');
+  });
+}
+
+function restart() {
+  userAnswers = new Array(40).fill(null);
+  currentQ = 0;
+  document.getElementById('quiz-card').classList.remove('hidden');
+  document.querySelector('.nav').classList.remove('hidden');
+  document.querySelector('.progress-bar-wrap').classList.remove('hidden');
+  document.querySelector('.timer-bar-wrap').classList.remove('hidden');
+  document.getElementById('results-screen').classList.add('hidden');
+  startTimer();
+  renderQuestion(0);
+}
+
+// Timer — 45 minutes = 2700 seconds
+const TOTAL_SECONDS = 45 * 60;
+let secondsLeft = TOTAL_SECONDS;
+let timerInterval = null;
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function updateTimerDisplay() {
+  const m = Math.floor(secondsLeft / 60);
+  const s = secondsLeft % 60;
+  document.getElementById('timer-display').textContent = `${pad(m)}:${pad(s)}`;
+  const pct = (secondsLeft / TOTAL_SECONDS) * 100;
+  const fill = document.getElementById('timer-fill');
+  fill.style.width = pct + '%';
+  if (pct <= 10) { fill.className = 'timer-fill danger'; }
+  else if (pct <= 25) { fill.className = 'timer-fill warning'; }
+  else { fill.className = 'timer-fill'; }
+}
+
+function startTimer() {
+  secondsLeft = TOTAL_SECONDS;
+  updateTimerDisplay();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('timer-display').textContent = 'Temps écoulé';
+      return;
+    }
+    secondsLeft--;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function stopTimer() { clearInterval(timerInterval); }
+
+startTimer();
+renderQuestion(0);
+</script>
+</body>
+</html>
